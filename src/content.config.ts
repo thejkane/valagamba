@@ -50,20 +50,27 @@ const pages = defineCollection({
   }),
 });
 
+const galleryPhoto = z.object({
+  src: z.string(),
+  thumbnail: z.string(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  alt: z.string().min(1),
+  originalUrl: z.string().url().optional(),
+});
+
 const gallery = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/gallery' }),
   schema: z.object({
     title: z.string(),
     language: z.string().default('si'),
-    originalUrl: z.string().url(),
-    images: z.array(z.object({
-      src: z.string(),
-      thumbnail: z.string(),
-      width: z.number().positive(),
-      height: z.number().positive(),
-      alt: z.string().min(1),
-      originalUrl: z.string().url(),
-    })),
+    originalUrl: z.string().url().optional(),
+    images: z.array(galleryPhoto).default([]),
+    dayTitles: z.record(z.string(), z.string()).default({}),
+    timeline: z.array(z.discriminatedUnion('kind', [
+      galleryPhoto.extend({ kind: z.literal('photo'), capturedAt: z.string(), dayDisplayOrder: z.number().int().optional() }),
+      z.object({ kind: z.literal('video'), src: z.string(), capturedAt: z.string(), sequence: z.number().int().positive().optional() }),
+    ])).default([]),
     draft: z.boolean().default(false),
   }),
 });

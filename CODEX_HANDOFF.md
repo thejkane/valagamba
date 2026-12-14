@@ -5,6 +5,23 @@ files and Git status. This file describes the final state of the first working
 session; some migration notes and older README passages describe source counts
 before later user edits.
 
+## Gallery sections (2026-12-08)
+
+`/gallery/` has jump links to Around the Aranya (19 original photos) and
+Kuti Construction (113 photos and 12 MP4s, August 7 through December 6,
+2026). The construction timeline is in
+`src/content/gallery/kuti-construction.md`. Photo dates and times were imported from
+`~/Downloads/kutiya-2`; matching timestamps have the unsuffixed photo first,
+then numbered variants, then videos. The three source PDFs were outside the
+gallery import. All source files were copied to ignored `backups/kutiya-2/`.
+
+Construction photos use local WebP display images and thumbnails. All 12
+MP4s are linked from `https://valagamba.net/wp-content/kutiya/`. The deployed
+gallery fetches them directly from that host. Local video copies remain
+Git-ignored. Video filenames contain the date and, for multiple clips on
+one day, a sequence number. The photo viewer navigates within each section,
+and videos use inline controls.
+
 ## Latest update: GitHub Pages deployment (2026-11-15)
 
 User could not access the site after a successful build. Inspection found the

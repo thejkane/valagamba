@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../utils/paths';
+import GalleryPhoto from '../components/GalleryPhoto.astro';
 import { getEntry } from 'astro:content';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -8,6 +9,21 @@ import '../styles/gallery.css';
 const entry = await getEntry('gallery', 'aranya');
 if (!entry || entry.data.draft) throw new Error('Published gallery content is required.');
 const { title, images } = entry.data;
+const construction = await getEntry('gallery', 'kuti-construction');
+const timeline = construction && !construction.data.draft
+  ? construction.data.timeline.toSorted((a, b) =>
+      a.capturedAt.localeCompare(b.capturedAt) ||
+      (a.kind === 'video' && b.kind === 'video' ? (a.sequence ?? 0) - (b.sequence ?? 0) : 0)
+    )
+  : [];
+const days = Object.groupBy(timeline, (item) => item.capturedAt.slice(0, 10));
+for (const items of Object.values(days)) {
+  items?.sort((a, b) =>
+    (a.kind === 'photo' ? a.dayDisplayOrder ?? 0 : 0) -
+    (b.kind === 'photo' ? b.dayDisplayOrder ?? 0 : 0)
+  );
+}
+const formatDate = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
 ---
 <!doctype html>
 <html lang="si">
@@ -29,10 +45,48 @@ const { title, images } = entry.data;
     <SiteHeader />
     <main id="main" class="container gallery-main">
       <nav class="gallery-breadcrumbs" aria-label="පිටු මාර්ගය"><a href={withBase('/')}>මුල් පිටුව</a><span aria-hidden="true">/</span><span aria-current="page">ගැලරිය</span></nav>
-      <header class="gallery-intro"><p class="eyebrow" lang="en">Around the Aranya</p><h1>ගැලරිය<span class="title-dot">.</span></h1><p>{title}</p><p class="gallery-count">ඡායාරූප {images.length}</p></header>
-      <div class="photo-grid">
-        {images.map((photo, index) => <figure class="photo-card"><a class="photo-link" id={`photo-${index + 1}`} href={withBase(photo.src)} data-index={index} data-alt={photo.alt} aria-label={`${photo.alt} — open photograph ${index + 1}`} lang="en"><span class="photo-frame"><img src={withBase(photo.thumbnail)} alt={photo.alt} width={photo.width} height={photo.height} loading={index < 3 ? 'eager' : 'lazy'} decoding="async" /></span><span class="photo-footer"><span>{String(index + 1).padStart(2, '0')}</span><span aria-hidden="true">↗</span></span></a></figure>)}
-      </div>
+      <header class="gallery-intro"><h1>ගැලරිය<span class="title-dot">.</span></h1></header>
+      <nav class="gallery-sections" aria-label="ගැලරි කොටස්" lang="en">
+        <a href="#around-the-aranya">Around the Aranya</a>
+        {timeline.length > 0 && <a href="#kuti-construction">{construction?.data.title}</a>}
+      </nav>
+      <section id="around-the-aranya" class="gallery-section" data-gallery-section aria-labelledby="aranya-title">
+        <h2 id="aranya-title" lang="en">Around the Aranya</h2>
+        <p>{title}</p>
+        <div class="photo-grid">
+          {images.map((photo, index) => (
+            <GalleryPhoto photo={photo} id={`photo-${index + 1}`} label={String(index + 1).padStart(2, '0')} eager={index < 3} />
+          ))}
+        </div>
+      </section>
+      {timeline.length > 0 && (
+        <section id="kuti-construction" class="gallery-section" data-gallery-section aria-labelledby="construction-title" lang="en">
+          <h2 id="construction-title">{construction?.data.title}</h2>
+          {Object.entries(days).map(([date, items]) => (
+            <div class="gallery-day">
+              <h3>
+                <time datetime={date}>{formatDate.format(new Date(date))}</time>{construction?.data.dayTitles[date] && `: ${construction.data.dayTitles[date]}`}
+              </h3>
+              <div class="photo-grid">
+                {items?.map((item) => {
+                  const dateLabel = formatDate.format(new Date(date));
+                  if (item.kind === 'photo') return <GalleryPhoto photo={item} label={dateLabel} />;
+                  const videoLabel = item.sequence ? `Video ${item.sequence}` : 'Video';
+                  return (
+                    <figure class="photo-card gallery-video">
+                      <video controls playsinline preload="none" aria-label={`Kuti Construction, ${dateLabel}, ${videoLabel}`}>
+                        <source src={withBase(item.src)} type="video/mp4" />
+                        <a href={withBase(item.src)}>Open video</a>
+                      </video>
+                      <figcaption class="photo-footer"><span>{dateLabel}</span><span>{videoLabel}</span></figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
     </main>
     <dialog class="photo-viewer" aria-labelledby="viewer-title">
       <div class="viewer-toolbar"><h2 id="viewer-title" class="sr-only">ඡායාරූපය</h2><span id="viewer-count" aria-live="polite"></span><button type="button" id="viewer-close" aria-label="වසන්න" autofocus>✕</button></div>
@@ -42,7 +96,7 @@ const { title, images } = entry.data;
     <SiteFooter />
     <script>
       const dialog = document.querySelector<HTMLDialogElement>('.photo-viewer');
-      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.photo-link'));
+      let links: HTMLAnchorElement[] = [];
       const picture = document.querySelector<HTMLImageElement>('#viewer-image');
       const caption = document.querySelector<HTMLElement>('#viewer-caption');
       const count = document.querySelector<HTMLElement>('#viewer-count');
@@ -59,11 +113,13 @@ const { title, images } = entry.data;
         if (original) original.href = link.href;
       }
       if (dialog && typeof dialog.showModal === 'function') {
-        links.forEach((link, index) => link.addEventListener('click', (event) => {
+        document.querySelectorAll<HTMLAnchorElement>('.photo-link').forEach((link) => link.addEventListener('click', (event) => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
           opener = link;
-          show(index);
+          links = Array.from(link.closest('[data-gallery-section]')!.querySelectorAll<HTMLAnchorElement>('.photo-link'));
+          show(links.indexOf(link));
+          document.querySelectorAll('video').forEach((video) => video.pause());
           dialog.showModal();
           document.documentElement.classList.add('viewer-open');
           close?.focus();
