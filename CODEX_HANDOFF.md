@@ -5,6 +5,10 @@ files and Git status. This file describes the final state of the first working
 session; some migration notes and older README passages describe source counts
 before later user edits.
 
+The homepage teaching directory includes Pattana Lessons as card 08, linking
+to the dedicated `/patthana/` page. The four lessons moved there from
+`/abhidhamma-deshana/#patthana`.
+
 ## Gallery sections (2026-12-08)
 
 `/gallery/` has jump links to Around the Aranya (19 original photos) and
@@ -147,7 +151,8 @@ accepted this and continued with Astro.
 | `/vipassana-dhamma/` | 22 lessons: group 1 has 17, group 2 has five |
 | `/sathiya/` | Two MP3 lessons, also referenced in Vipassana |
 | `/advance-dhamma/` | Seven MP3 lessons; commented-out source lesson excluded |
-| `/abhidhamma-deshana/` | 12 audio lessons in three groups: five discussions, three Dhammasangani, four Patthana |
+| `/abhidhamma-deshana/` | Eight audio lessons in two groups: five discussions, three Dhammasangani |
+| `/patthana/` | Two groups: පට්ඨාන දේශනා with four YouTube lessons and පට්ඨාන දේශනා (Old) with four audio lessons in their original sequence |
 | `/abhiandvipassana/` | Seven MP4 lessons; five also have separate audio; source lesson 6 commented out |
 | `/vidarshana-using-abhidhamma/` | Group 1: nine lessons (YouTube + eight audio); group 2: six (five MP4 + YouTube) |
 | `/short-discussions/` | 11 lessons: one audio first, followed by ten YouTube |
@@ -156,7 +161,7 @@ accepted this and continued with Astro.
 | `/about/` | Original image-based tribute, credited to Dr. Lasitha Malalasekara, copied locally |
 | `/gallery/` | 19 local photos, proportional WebP thumbnails, grid and modal full-size viewer |
 
-Total: 92 teaching records and 13 built pages at this snapshot. All current
+Total: 96 teaching records and 14 built pages at this snapshot. All current
 homepage teaching categories link locally. The user removed the Sutta category
 (`/sutta-dhamma/`); do not restore it automatically.
 
@@ -171,7 +176,7 @@ homepage teaching categories link locally. The user removed the Sutta category
   in Short Discussions. File: `short-discussions-pabaya-robo.md`; the original
   ten files keep their names but now have `order` 2–11. It uses GoDaddy `3.mp3`.
 - Four Patthana audio lessons moved out of `/abhiandvipassana/` into
-  `/abhidhamma-deshana/#patthana`; files `patthana-01.md`–`patthana-04.md`.
+  `/patthana/` via the former Abhidhamma group. Files `patthana-01.md`–`patthana-04.md`.
 - Abhidhamma's first two groups combine `/abhidhamma-dhamma/` and
   `/dhammasanganiparakaran/`; former page redirects are planned, not installed.
 - Vidarshana combines the original I and II pages under the first URL.

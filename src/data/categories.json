@@ -49,6 +49,13 @@
     "local": true
   },
   {
+    "title": "පට්ඨාන දේශනා",
+    "english": "Pattana Lessons",
+    "path": "/patthana/",
+    "group": "study",
+    "local": true
+  },
+  {
     "title": "කෙටි දේශනා",
     "english": "Short teachings",
     "path": "/short-discussions/",
